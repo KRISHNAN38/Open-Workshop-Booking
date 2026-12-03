@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSeat — Free Community Workshop Bookings & Check-In</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-wrap">
+        <button type="button" class="brand-btn" data-nav="browse" aria-label="OpenSeat Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <path d="M8 10h8"></path>
+              <path d="M8 14h5"></path>
+              <circle cx="17.5" cy="14.5" r="1.5" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>OpenSeat</strong>
+            <small>Free Community Workshops</small>
+          </span>
+        </button>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab is-active" data-nav="browse" id="nav-browse">
+          Browse Workshops
+        </button>
+        <button type="button" class="nav-tab" data-nav="passes" id="nav-passes">
+          My Passes &amp; QR
+          <span class="nav-count" id="nav-passes-count" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="organizer" id="nav-organizer">
+          <span id="nav-org-lock" aria-hidden="true">🔒</span>
+          Organizer Portal
+        </button>
+      </nav>
+
+      <div class="header-role-area" id="header-role-area">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content container">
+    <!-- Global Status Banner Area -->
+    <div id="global-toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- VIEW 1: ATTENDEE BROWSE WORKSHOPS -->
+    <section id="view-browse" class="view-section" aria-labelledby="browse-heading">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="badge badge-free">100% Free Admission</span>
+            <span class="badge badge-neutral">No Payment Info Required</span>
+          </div>
+          <h1 id="browse-heading">Reserve your seat at free local workshops</h1>
+          <p class="hero-subtitle">
+            Browse upcoming hands-on sessions led by community tutors, claim a free seat in seconds, and receive a unique QR pass for fast check-in at the door.
+          </p>
+        </div>
+        <div class="hero-stats" id="browse-hero-stats">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <div class="toolbar" role="region" aria-label="Filter workshops">
+        <div class="search-field">
+          <label for="workshop-search" class="sr-only">Search workshops</label>
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input
+            type="search"
+            id="workshop-search"
+            placeholder="Search by workshop title, tutor, or location..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-controls">
+          <div class="chip-group" role="group" aria-label="Availability filter">
+            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+            <button type="button" class="filter-chip" data-filter="open">Open Seats</button>
+            <button type="button" class="filter-chip" data-filter="full">Full Capacity</button>
+          </div>
+
+          <label for="workshop-sort" class="sr-only">Sort workshops</label>
+          <select id="workshop-sort" class="select-input">
+            <option value="date">Sort: Soonest Date</option>
+            <option value="seats">Sort: Most Seats Left</option>
+            <option value="title">Sort: Title (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="workshop-grid" class="workshop-grid" aria-live="polite">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: ATTENDEE MY PASSES & QR INTERFACE -->
+    <section id="view-passes" class="view-section" hidden aria-labelledby="passes-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="passes-heading">My Reservations &amp; QR Passes</h1>
+          <p class="section-subtitle">
+            Present your unique QR code at the venue. Organizers can verify passes directly with the built-in QR scanner below.
+          </p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-secondary" id="passes-open-scanner-btn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <rect x="7" y="7" width="10" height="10" rx="1"></rect>
+            </svg>
+            QR Check-In Scanner
+          </button>
+          <button type="button" class="btn btn-primary" data-nav="browse">
+            Browse More Workshops
+          </button>
+        </div>
+      </div>
+
+      <!-- Integrated QR-Scanner Control inside Booking/QR Interface -->
+      <div id="passes-scanner-panel" class="scanner-drawer-card" hidden>
+        <!-- Rendered dynamically via shared scanner renderer -->
+      </div>
+
+      <div id="passes-list" class="passes-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: ORGANIZER / TUTOR PORTAL -->
+    <section id="view-organizer" class="view-section" hidden aria-labelledby="organizer-heading">
+      <div id="organizer-auth-gate" class="auth-gate-card" hidden>
+        <div class="auth-gate-inner">
+          <span class="badge badge-accent">Organizer / Tutor Workflow</span>
+          <h1 id="organizer-heading">Authorize Organizer Access</h1>
+          <p class="auth-desc">
+            Sign in as an authorized organizer or tutor to publish free workshops (minimum 50 seats), manage capacity, scan attendee QR passes, and mark attendance.
+          </p>
+
+          <form id="organizer-auth-form" class="stacked-form" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="org-name-input">Organizer / Tutor Name <span class="req">*</span></label>
+                <input type="text" id="org-name-input" placeholder="e.g., Elena Vance" required />
+              </div>
+              <div class="form-field">
+                <label for="org-email-input">Contact Email (optional)</label>
+                <input type="email" id="org-email-input" placeholder="tutor@openseat.org" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="org-passcode-input">Organizer Passcode <span class="req">*</span></label>
+              <input type="password" id="org-passcode-input" placeholder="Enter organizer passcode" required />
+            </div>
+
+            <div class="demo-hint-box">
+              <div>
+                <strong>Demo Organizer Passcode:</strong> <code>TUTOR-2026</code>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="fill-demo-org-btn">
+                Fill &amp; Authorize Demo Organizer
+              </button>
+            </div>
+
+            <div id="org-auth-error" class="alert alert-error" hidden role="alert"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg">Authorize Organizer Access</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="organizer-workspace" hidden>
+        <div class="section-header">
+          <div>
+            <span class="badge badge-success">Authorized Organizer</span>
+            <h1>Organizer &amp; Tutor Portal</h1>
+            <p class="section-subtitle" id="organizer-welcome-line"></p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="reset-demo-btn" title="Restore initial sample workshops">
+              Reset Sample Data
+            </button>
+            <button type="button" class="btn btn-secondary" id="org-signout-btn">
+              Lock Organizer Access
+            </button>
+          </div>
+        </div>
+
+        <div class="metrics-strip" id="organizer-metrics">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="subnav-tabs" role="tablist" aria-label="Organizer sections">
+          <button type="button" class="subnav-tab is-active" role="tab" aria-selected="true" data-org-tab="workshops">
+            Workshops &amp; Capacity
+          </button>
+          <button type="button" class="subnav-tab" role="tab" aria-selected="false" data-org-tab="scanner">
+            QR Check-In Scanner
+          </button>
+          <button type="button" class="subnav-tab" role="tab" aria-selected="false" data-org-tab="roster">
+            Attendance Roster
+          </button>
+        </div>
+
+        <!-- Organizer Subtab 1: Create & Manage Workshops -->
+        <div id="org-panel-workshops" class="org-panel">
+          <div class="org-split-layout">
+            <div class="card form-card">
+              <div class="card-header-row">
+                <h2 id="workshop-form-title">Create New Free Workshop</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="cancel-edit-workshop-btn" hidden>
+                  Cancel Edit
+                </button>
+              </div>
+              <p class="muted-note">
+                Minimum seat capacity is <strong>50 seats</strong> per workshop. Capacity sets the maximum available seats — new workshops start with 0 bookings.
+              </p>
+
+              <form id="workshop-form" class="stacked-form" novalidate>
+                <input type="hidden" id="wf-id" value="" />
+
+                <div class="form-field">
+                  <label for="wf-title">Workshop Title <span class="req">*</span></label>
+                  <input type="text" id="wf-title" placeholder="e.g., Community Watercolor Basics" required />
+                  <span class="field-error" id="wf-err-title"></span>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="wf-tutor">Tutor Name <span class="req">*</span></label>
+                    <input type="text" id="wf-tutor" placeholder="e.g., Jordan Alvarez" required />
+                    <span class="field-error" id="wf-err-tutorName"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="wf-category">Topic / Category</label>
+                    <input type="text" id="wf-category" placeholder="e.g., Design, Tech, Writing" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="wf-date">Date <span class="req">*</span></label>
+                    <input type="date" id="wf-date" required />
+                    <span class="field-error" id="wf-err-date"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="wf-time">Start Time <span class="req">*</span></label>
+                    <input type="time" id="wf-time" required />
+                    <span class="field-error" id="wf-err-startTime"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="wf-location">Location <span class="req">*</span></label>
+                    <input type="text" id="wf-location" placeholder="e.g., North Annex Room 102" required />
+                    <span class="field-error" id="wf-err-location"></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="wf-capacity">Available Seat Capacity <span class="req">*</span></label>
+                    <input type="number" id="wf-capacity" min="50" step="1" value="50" required />
+                    <span class="field-hint">Minimum 50 seats required</span>
+                    <span class="field-error" id="wf-err-capacity"></span>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="wf-description">Description (optional)</label>
+                  <textarea id="wf-description" rows="3" placeholder="What will attendees learn or bring?"></textarea>
+                </div>
+
+                <div id="wf-form-alert" class="alert" hidden role="alert"></div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-block" id="wf-submit-btn">
+                    Publish Free Workshop
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="managed-workshops-col">
+              <div class="list-header-row">
+                <h2>Managed Workshops</h2>
+                <span class="muted-text" id="managed-count-label"></span>
+              </div>
+              <div id="organizer-workshop-list" class="managed-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Organizer Subtab 2: Dedicated QR Check-In Scanner -->
+        <div id="org-panel-scanner" class="org-panel" hidden>
+          <div id="organizer-scanner-mount">
+            <!-- Populated dynamically via shared QR scanner component -->
+          </div>
+        </div>
+
+        <!-- Organizer Subtab 3: Attendance Roster -->
+        <div id="org-panel-roster" class="org-panel" hidden>
+          <div class="card roster-card">
+            <div class="roster-controls">
+              <div class="form-field">
+                <label for="roster-workshop-select">Select Workshop</label>
+                <select id="roster-workshop-select" class="select-input"></select>
+              </div>
+              <div class="form-field">
+                <label for="roster-search">Search Attendee</label>
+                <input type="search" id="roster-search" placeholder="Name, email, or reservation code..." />
+              </div>
+              <div class="form-field">
+                <label for="roster-status-filter">Check-In Status</label>
+                <select id="roster-status-filter" class="select-input">
+                  <option value="all">All Confirmed</option>
+                  <option value="pending">Not Yet Checked In</option>
+                  <option value="present">Marked Present</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="roster-summary-bar" class="roster-summary-bar"></div>
+            <div id="roster-table-wrap" class="roster-table-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: WORKSHOP DETAILS & FREE BOOKING -->
+  <div id="booking-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="bm-title">
+    <div class="modal-dialog modal-lg">
+      <button type="button" class="modal-close" data-close-modal="booking-modal" aria-label="Close modal">&times;</button>
+      <div id="booking-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BOOKING CONFIRMATION / QR PASS + INLINE QR SCANNER CONTROL -->
+  <div id="pass-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="modal-dialog modal-lg">
+      <button type="button" class="modal-close" data-close-modal="pass-modal" aria-label="Close modal">&times;</button>
+      <div id="pass-modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>OpenSeat</strong> — Free community workshops. Zero fees, no payment details collected.</p>
+      <p class="footer-note">Minimum 50-seat capacity policy &bull; Instant unique QR check-in passes</p>
+    </div>
+  </footer>
+
+  <script src="qr-codec.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
